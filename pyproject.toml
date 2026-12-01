@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "push-up-counter-engine"
+version = "0.1.0"
+description = "Count completed push-ups in video and return a timestamp for each confirmed rep."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "mediapipe==1.2.3",
+  "numpy",
+  "opencv-contrib-python",
+  "Pillow>=10.1",
+]
+
+[project.scripts]
+pushup-count = "pushup_counter.pipeline:main"
+
+[tool.setuptools]
+packages = ["pushup_counter"]
