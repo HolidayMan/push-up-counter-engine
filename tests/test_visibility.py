@@ -15,7 +15,7 @@ from pushup_counter.votes import conclusion
 
 def context(activity="supported_exercise", coverage="continuous", gaps=None):
     return {"activity_context": activity, "coverage": coverage, "confidence": "high",
-            "hidden_intervals_s": gaps or [], "explanation": "Видно опору корпуса в соседней фазе."}
+            "hidden_intervals_s": gaps or [], "explanation": "The adjacent phase shows how the torso is supported."}
 
 
 def response(data):

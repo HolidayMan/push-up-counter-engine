@@ -54,7 +54,7 @@ coverage is continuous, brief_phase_exits, possible_hidden_reps, or indeterminat
 hidden intervals in seconds from video start for possible_hidden_reps; otherwise use [].
 Use complete=true only for a fully established total. For uncertain totals return only
 individually observed cycles, and complete=false. Never fill gaps by counting beats or
-extrapolating. The Russian explanation should describe the specific edge, its matched
+extrapolating. The English explanation should describe the specific edge, its matched
 anatomical context, direction of travel and time out of view, or indicate what prevents this."""
 FONT = ImageFont.load_default(size=15)
 

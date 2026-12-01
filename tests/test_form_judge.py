@@ -15,7 +15,7 @@ def reply(variant="standard", **changes):
         "exercise_variant": variant,
         "variant_confidence": "high",
         "tempo": "moderate",
-        "variant_evidence": "Положение конечностей видно в нижней и верхней фазах.",
+        "variant_evidence": "Limb positions are visible at the bottom and top of the rep.",
         "legs": "grounded_straight",
         "trunk": "square",
         "hands": "shoulder_width",

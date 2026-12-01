@@ -61,7 +61,7 @@ identified or the selected view and cadence are insufficient to make this distin
 A still scene with a clearly visible held posture can be continuous. An empty view of
 the room after a person completes the set and visibly walks away can be continuous.
 A blank image or empty floor alone does not establish a completed set or a zero.
-Supply a concise Russian explanation naming the visible anatomical cue, the boundary
+Supply a concise English explanation naming the visible anatomical cue, the boundary
 and what happens around any gap. Never use captions, expected tempo or estimates of totals."""
 
 EDGE_FRAME_INSTRUCTIONS = (

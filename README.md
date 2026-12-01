@@ -1,10 +1,10 @@
 # Push-up Counter Engine
 
-Python-движок для подсчёта отжиманий по видео. На вход подаётся файл, на выходе — число завершённых повторов, время каждого подъёма в секундах, вариант упражнения и результаты голосования. Подходит для обработки видеофайлов и скачанных Telegram-кружочков.
+Count completed push-ups in a video file, including a downloaded Telegram video note. The engine returns the rep count, the time of each completed ascent in seconds, the exercise variant, and the votes behind the result.
 
-## Установка
+## Installation
 
-Для запуска нужны macOS или Linux, Python 3.12 и программы `ffmpeg` и `ffprobe` в PATH.
+Use Python 3.12 on macOS or Linux. Both `ffmpeg` and `ffprobe` must be on your `PATH`.
 
 ```sh
 git clone https://github.com/HolidayMan/push-up-counter-engine.git
@@ -17,11 +17,11 @@ curl -fL 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_l
 export PUSHUP_POSE_MODEL="$PWD/.models/pose_landmarker_lite.task"
 ```
 
-Переменная `PUSHUP_POSE_MODEL` задаёт путь к модели позы для процесса бота. SHA-256 файла модели — `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`.
+Set `PUSHUP_POSE_MODEL` in the environment where the bot runs. The SHA-256 checksum of the model file is `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`.
 
-## Вызов из бота
+## Using the engine from a bot
 
-После скачивания видео передайте путь к файлу в `count_video`. Обработка синхронная. В асинхронном обработчике её можно запустить через `await asyncio.to_thread(count_video, path, backend="api")`.
+Download the video and pass its local path to `count_video`. Use the result's `status` to decide whether to add reps to a participant's score.
 
 ```python
 from pushup_counter import count_video
@@ -33,35 +33,44 @@ else:
     print(result["status"], result.get("estimate"))
 ```
 
-| Статус | Как использовать результат |
+| Status | Meaning |
 |---|---|
-| `counted` | Два метода подтвердили число и таймкоды. Можно записать `count` в счёт участника, включая 0. |
-| `estimated` | В `estimate` есть предварительная оценка. Поле `count` содержит `None`. |
-| `unresolved` | Надёжно установить число по этому видео не удалось. |
-| `error` | При обработке произошла техническая ошибка. Подробности находятся в записи результата. |
+| `counted` | At least two methods agree on the count and rep timestamps. Add `count` to the participant's score. Zero is a valid confirmed count. |
+| `estimated` | `estimate` holds a provisional count. The confirmed `count` is `None`. |
+| `unresolved` | The available evidence is insufficient to confirm a count. |
+| `error` | Processing failed. The result includes diagnostic details. |
 
-В Python по умолчанию используется `offline`. Для визуальной проверки задайте `backend="api"` и переменную окружения `OPENAI_API_KEY`. В этом режиме движок отправляет в API выбранные кадры и изображения движения во времени. Аргумент `model` позволяет указать совместимую визуальную модель. Режим `codex` использует авторизованный локальный Codex CLI. Режим `auto` выбирает доступный backend и используется по умолчанию в командной строке.
+The call is synchronous. In an async bot handler, use `await asyncio.to_thread(count_video, path, backend="api")` to avoid blocking the event loop.
 
-## Командная строка
+## Backends
+
+| Backend | Behavior |
+|---|---|
+| `offline` | Processes the video locally. This is the Python API default. |
+| `api` | Sends selected frames and images showing motion over time to the OpenAI API for visual review. Set `OPENAI_API_KEY` in the bot's environment. Use the `model` argument to select a compatible vision model. |
+| `codex` | Uses a locally authenticated Codex CLI for visual review. |
+| `auto` | Selects an available backend. This is the command-line default. |
+
+## Command line
 
 ```sh
 pushup-count workout.mp4 --backend offline --out .runs/workout.json
 pushup-count ./videos --backend api --jobs 2 --out .runs/batch.json
 ```
 
-Рядом с JSON создаётся отчёт Markdown. Параметр `--audit` включает подробный визуальный разбор, когда выбран backend с моделью.
+The command writes a Markdown summary alongside the JSON report. Use `--audit` for a detailed visual review when running with a model-backed backend.
 
-## Правило подсчёта
+## What counts as a rep?
 
-Повтор завершается, когда человек опустился и вернулся в верхнее положение. Счётчик сопоставляет три источника — движение суставов, движение изображения и визуальную оценку. Для зачёта нужны два голоса с одинаковым числом и совпадающими моментами подъёмов.
+A rep ends when the person returns to the upper position after a descent. The engine compares three sources of evidence — joint movement, image motion, and visual model review. At least two must agree on both the total and the time of each ascent.
 
-- У отжимания с поворотом засчитывается подъём корпуса. Последующий поворот сам по себе даёт ноль повторов. Если ноль подтвердил только один метод, итог остаётся неопределённым.
-- Когда голова или плечи кратко исчезают за краем кадра, движок отслеживает спуск и возвращение силуэта. Визуальный просмотр независимо проверяет каждый цикл. При длительном исчезновении общий счёт может остаться неопределённым.
+- **Push-ups with rotation.** The ascent completes the rep. The rotation that follows adds no rep. When a clip shows only a rotation and a single method reports zero, the count remains unresolved.
+- **Movement at the frame edge.** If the head or shoulders briefly drop out of view, the engine tracks the descent and the silhouette's return. The visual reviewer checks each cycle independently. A longer absence can hide entire reps and leave the total unresolved.
 
-## Тесты
+## Development
+
+Write project documentation and generated reports in English. Run the tests from the repository root. They use synthetic inputs and mock model responses, so the suite runs without private recordings or an API key.
 
 ```sh
 python -m unittest discover -s tests -v
 ```
-
-Тесты используют синтетические данные и подставные ответы визуальных моделей. Их можно запустить без видео группы и ключа API.

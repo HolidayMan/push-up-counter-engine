@@ -70,7 +70,7 @@ is obscured. Use mixed only if different forms are directly seen on distinct
 examples, not simply because different limbs can perform the same type.
 Record tempo of the basic press alone. Fast is roughly under one second, moderate
 one to two, slow longer, variable if materially different, unknown if sampling
-does not suffice. Give brief concrete variant_evidence in Russian stating the
+does not suffice. Give brief concrete variant_evidence in English stating the
 visible motion of knee/ankle, torso and/or wrist placement in successive labeled
 tiles. Use unclear when the class cannot be distinguished. Give no total."""
 
