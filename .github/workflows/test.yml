@@ -1,0 +1,16 @@
+name: Engine tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libgl1 libportaudio2
+      - run: python3 -m venv /tmp/engine && /tmp/engine/bin/pip install '.[service-tier]'
+      - run: /tmp/engine/bin/python -m unittest discover -s tests -v

@@ -15,6 +15,9 @@ dependencies = [
   "Pillow>=10.1",
 ]
 
+[project.optional-dependencies]
+service-tier = ["pycurl>=7.45.6,<8"]
+
 [project.scripts]
 pushup-count = "pushup_counter.pipeline:main"
 
