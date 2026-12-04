@@ -51,6 +51,11 @@ The call is synchronous. In an async bot handler, use `await asyncio.to_thread(c
 | `codex` | Uses a locally authenticated Codex CLI for visual review. |
 | `auto` | Selects an available backend. This is the command-line default. |
 
+Install the `service-tier` extra and set `PUSHUP_REVIEW_SERVICE_TIER=flex` to prefer Flex
+for `gpt-6.1-terra`. An explicit capacity or unsupported-tier rejection can switch the same
+visual request to Standard once within its original timeout. Use `default` for Standard
+only. Leaving the setting unset preserves the original API transport for engine callers.
+
 ## Command line
 
 ```sh
@@ -72,5 +77,6 @@ A rep ends when the person returns to the upper position after a descent. The en
 Write project documentation and generated reports in English. Run the tests from the repository root. They use synthetic inputs and mock model responses, so the suite runs without private recordings or an API key.
 
 ```sh
+python -m pip install -e '.[service-tier]'
 python -m unittest discover -s tests -v
 ```

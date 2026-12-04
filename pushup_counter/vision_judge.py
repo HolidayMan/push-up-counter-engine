@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .review_tier import VisionFailure, request_with_tier
 from .sampling import VARIANTS
 
 DEFAULT_VISION_MODEL = "gpt-6.2-astra"
@@ -93,10 +94,6 @@ SCHEMA = {
 }
 
 
-class VisionFailure(ValueError):
-    """Short diagnostic safe to include in a report."""
-
-
 @dataclass(frozen=True)
 class Sheet:
     first: int
@@ -155,6 +152,9 @@ def _payload(sheets: list[Sheet], start: int, fps: int, model: str, instructions
 
 
 def _openai(payload: dict, timeout_s: float, key: str) -> dict:
+    tier = os.getenv("PUSHUP_REVIEW_SERVICE_TIER")
+    if payload.get("model") == "gpt-6.1-terra" and tier in ("flex", "default") and "service_tier" not in payload:
+        return request_with_tier(payload, timeout_s, key, tier)
     req = Request("https://api.openai.com/v1/responses", method="POST",
                   headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                   data=json.dumps(payload).encode())

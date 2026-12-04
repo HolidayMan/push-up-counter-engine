@@ -1,3 +1,5 @@
+import hashlib
+import json
 import tempfile
 import threading
 import time
@@ -10,6 +12,17 @@ from pushup_counter.judge_cache import judge_cached
 
 
 class JudgeCacheTests(unittest.TestCase):
+    def test_prior_paid_frame_review_is_reused(self):
+        descriptor = ["digest", "api", "gpt-6.1-terra", 6, None,
+                      "615bc756be7f987167e35992d4071b7b622b4a7bace259b6f222df583dd9c37a"]
+        key = hashlib.sha256(json.dumps(descriptor).encode()).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp, patch("pushup_counter.vision_judge.judge_video") as judge:
+            directory = Path(tmp)
+            (directory / (key + ".json")).write_text('{"status":"counted","count":4}')
+            result = judge_cached(Path("clip"), "digest", "api", "gpt-6.1-terra", directory)
+            self.assertEqual(result, {"status": "counted", "count": 4, "cached": True})
+            judge.assert_not_called()
+
     def test_duplicates_share_one_call_and_failed_request_can_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)

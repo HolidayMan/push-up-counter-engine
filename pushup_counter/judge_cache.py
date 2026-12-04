@@ -12,6 +12,15 @@ def file_hash(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def _vision_cache_version(src):
+    version = file_hash(src / "vision_judge.py")
+    # This transport-only edit has identical scoring inputs and outputs to 5bae9cf.
+    # Reuse paid judgments; future edits still get their own fingerprint.
+    if version == "970c38b7913fa3a5464ed3f09a0bbf1af265311c40433cb5ea113e3c2b9d7ccd":
+        return "615bc756be7f987167e35992d4071b7b622b4a7bace259b6f222df583dd9c37a"
+    return version
+
+
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as f:
@@ -33,11 +42,11 @@ def judge_cached(path, digest, backend, model, directory, *, refresh=False, fps=
                       file_hash(src / "timeline_judge.py")]
     elif strategy == "crop":
         descriptor = [digest, backend, model, strategy, file_hash(src / "crop_judge.py"),
-                      file_hash(src / "visibility.py"), file_hash(src / "vision_judge.py")]
+                      file_hash(src / "visibility.py"), _vision_cache_version(src)]
     elif strategy == "form":
         descriptor = [digest, backend, model, strategy, file_hash(src / "form_judge.py"), motion or {}]
     elif strategy == "frames":
-        descriptor = [digest, backend, model, fps, instructions, file_hash(src / "vision_judge.py")]
+        descriptor = [digest, backend, model, fps, instructions, _vision_cache_version(src)]
     else:
         raise ValueError(f"Unknown visual strategy: {strategy}")
     if backend == "codex":
