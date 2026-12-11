@@ -71,10 +71,13 @@ class ArmTrack:
             self.phase = "down"
 
 
-def frames(path):
+def frames(path, *, include_last_frame=False):
     # Apply sampling before scaling. FFmpeg uses actual presentation timestamps
     # for variable frame rates and applies the video's rotation metadata.
-    video_filter = (f"fps={FPS},scale={SIZE}:{SIZE}:force_original_aspect_ratio=decrease,"
+    # At a fractional output boundary FFmpeg can otherwise round away the
+    # last source image, even when its presentation time is on the sample grid.
+    end = ":eof_action=pass" if include_last_frame else ""
+    video_filter = (f"fps={FPS}{end},scale={SIZE}:{SIZE}:force_original_aspect_ratio=decrease,"
                     f"pad={SIZE}:{SIZE}:(ow-iw)/2:(oh-ih)/2,setsar=1")
     cmd = ["ffmpeg", "-nostdin", "-v", "error", "-i", str(path.resolve()), "-map", "0:v:0",
            "-vf", video_filter, "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"]
@@ -91,7 +94,7 @@ def frames(path):
                 proc.kill()
 
 
-def _observe(path, model, gamma_lut, shadows=False):
+def _observe(path, model, gamma_lut, shadows=False, *, include_last_frame=False):
     import cv2
     import mediapipe as mp
     import numpy as np
@@ -106,7 +109,7 @@ def _observe(path, model, gamma_lut, shadows=False):
     )
     shadow_lut = np.rint(255 * np.minimum(np.arange(256) / 50, 1) ** 0.67).astype(np.uint8)
     with vision.PoseLandmarker.create_from_options(options) as detector:
-        for i, data in enumerate(frames(path)):
+        for i, data in enumerate(frames(path, include_last_frame=include_last_frame)):
             rgb = np.frombuffer(data, np.uint8).reshape((SIZE, SIZE, 3))
             thumb = cv2.resize(rgb, (36, 36), interpolation=cv2.INTER_AREA)
             # Ignore letterboxing and white borders around circular video.
